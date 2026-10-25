@@ -1,26 +1,281 @@
 @import "tailwindcss";
 
+@theme {
+  --color-night: #06142f;
+  --color-navy: #0a1e46;
+  --color-ink: #13213a;
+  --color-slate: #55627a;
+  --color-globe: #0b5c99;
+  --color-laurel: #c08a33;
+  --color-burnished: #8a5b17;
+  --color-leaf: #e7c98c;
+  --color-vellum: #f3e6c6;
+  --color-chapel: #f5f6f8;
+  --color-line: #d9dee7;
+  --color-altar: #b3122e;
+
+  --font-display: var(--font-caslon), "Libre Caslon Text", Georgia, serif;
+  --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", system-ui,
+    sans-serif;
+
+  --text-display: clamp(2.6rem, 1.6rem + 4.2vw, 4.75rem);
+  --text-display--line-height: 1.04;
+  --text-h2: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+  --text-h2--line-height: 1.1;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.25;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.6;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.6;
+
+  --radius-page: 2px;
+  --radius-control: 8px;
+  --radius-panel: 16px;
+
+  --shadow-1: 0 1px 2px rgb(10 30 70 / 0.08), 0 2px 8px rgb(10 30 70 / 0.06);
+  --shadow-2: 0 12px 32px -8px rgb(10 30 70 / 0.22);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --dur-press: 140ms;
+  --dur-fast: 180ms;
+  --dur-ui: 240ms;
+  --dur-sheet: 320ms;
+  --dur-story: 900ms;
+  /* Centre gutter of the curriculum book spread (PRD 4.4, 5.3). */
+  --gutter-shadow: linear-gradient(
+    90deg,
+    transparent,
+    rgb(10 30 70 / 0.12) 48%,
+    rgb(10 30 70 / 0.18) 50%,
+    rgb(10 30 70 / 0.12) 52%,
+    transparent
+  );
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--color-white, #fff);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-wrap: balance;
+  color: var(--color-navy);
+}
+p {
+  text-wrap: pretty;
+  max-width: 66ch;
+}
+:focus-visible {
+  outline: 3px solid var(--color-globe);
+  outline-offset: 2px;
+}
+.on-night :focus-visible {
+  outline-color: var(--color-leaf);
+}
+::selection {
+  background: var(--color-vellum);
+  color: var(--color-navy);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+.btn {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* Screen-reader-only utility (brand marks, labels). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Hero load sequence (M1). One orchestrated entrance: each line rises 12px and
+   unclips from the bottom, 60ms stagger, whole sequence under 900ms. Elements
+   start in their final (visible) state, so with motion stripped they just show.
+   `both` fill applies the hidden `from` state during the stagger delay. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
   }
 }
+.hero-rise {
+  animation: hero-rise 520ms var(--ease-out) both;
+}
+.hero-rise-1 {
+  animation-delay: 0ms;
+}
+.hero-rise-2 {
+  animation-delay: 60ms;
+} /* <h1>: visible well under 120ms */
+.hero-rise-3 {
+  animation-delay: 120ms;
+}
+.hero-rise-4 {
+  animation-delay: 180ms;
+}
+.hero-rise-5 {
+  animation-delay: 240ms;
+}
+.hero-rise-6 {
+  animation-delay: 300ms;
+} /* last line ends at 820ms < 900ms */
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Curriculum spread (PRD 5.3). Two "pages" of a printed book; M9 settle and
+   M10 accordions are driven from CurriculumSpread.tsx. The pages render in their
+   final state by default, so with no JS / reduced motion they simply show. */
+.spread {
+  perspective: 1600px;
+}
+.spread-page {
+  position: relative;
+  border-radius: var(--radius-page);
+  background: linear-gradient(180deg, #faf4e4 0%, #ffffff 6%);
+  box-shadow: var(--shadow-2);
+}
+.spread-foot {
+  font-family: var(--font-display);
+  color: var(--color-slate);
+  font-size: 0.85rem;
+}
+/* Leader dots between a module title and its month marker. */
+.leader {
+  flex: 1;
+  align-self: end;
+  margin: 0 0.6rem 0.4rem;
+  border-bottom: 2px dotted var(--color-line);
+}
+/* Accordion panel (M10): grid-rows 0fr -> 1fr. */
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-ui) var(--ease-out);
+}
+.acc-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.acc-panel > * {
+  overflow: hidden;
+}
+.acc-chevron {
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+[data-open="true"] > .acc-chevron {
+  transform: rotate(180deg);
+}
+
+/* FAQ accordion (PRD 7.1 Radix Accordion). Radix times unmount off a CSS
+   animation (not a transition), so we animate height with its content-height
+   var; under reduced motion the global rule collapses the duration to 1ms. */
+@keyframes acc-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes acc-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+.acc-content {
+  overflow: hidden;
+}
+.acc-content[data-state="open"] {
+  animation: acc-down var(--dur-ui) var(--ease-out);
+}
+.acc-content[data-state="closed"] {
+  animation: acc-up var(--dur-ui) var(--ease-out);
+}
+
+/* Mobile menu sheet (M7). Radix sets data-state on the overlay and content. */
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes sheet-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.sheet-overlay[data-state="open"] {
+  animation: fade-in 200ms ease;
+}
+.sheet-overlay[data-state="closed"] {
+  animation: fade-out 200ms ease;
+}
+.sheet-content[data-state="open"] {
+  animation: sheet-in var(--dur-sheet) var(--ease-drawer);
+}
+.sheet-content[data-state="closed"] {
+  animation: sheet-out 220ms var(--ease-drawer);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color !important;
+  }
 }

@@ -1,0 +1,106 @@
+/* Classic Care and Affluence Institute — design tokens (PRD 4.6).
+   This is the canonical token source; app/globals.css mirrors it. */
+
+@import "tailwindcss";
+
+@theme {
+  --color-night: #06142f;
+  --color-navy: #0a1e46;
+  --color-ink: #13213a;
+  --color-slate: #55627a;
+  --color-globe: #0b5c99;
+  --color-laurel: #c08a33;
+  --color-burnished: #8a5b17;
+  --color-leaf: #e7c98c;
+  --color-vellum: #f3e6c6;
+  --color-chapel: #f5f6f8;
+  --color-line: #d9dee7;
+  --color-altar: #b3122e;
+
+  --font-display: var(--font-caslon), "Libre Caslon Text", Georgia, serif;
+  --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", system-ui,
+    sans-serif;
+
+  --text-display: clamp(2.6rem, 1.6rem + 4.2vw, 4.75rem);
+  --text-display--line-height: 1.04;
+  --text-h2: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+  --text-h2--line-height: 1.1;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.25;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.6;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.6;
+
+  --radius-page: 2px;
+  --radius-control: 8px;
+  --radius-panel: 16px;
+
+  --shadow-1: 0 1px 2px rgb(10 30 70 / 0.08), 0 2px 8px rgb(10 30 70 / 0.06);
+  --shadow-2: 0 12px 32px -8px rgb(10 30 70 / 0.22);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  --dur-press: 140ms;
+  --dur-fast: 180ms;
+  --dur-ui: 240ms;
+  --dur-sheet: 320ms;
+  --dur-story: 900ms;
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--color-white, #fff);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-wrap: balance;
+  color: var(--color-navy);
+}
+p {
+  text-wrap: pretty;
+  max-width: 66ch;
+}
+:focus-visible {
+  outline: 3px solid var(--color-globe);
+  outline-offset: 2px;
+}
+.on-night :focus-visible {
+  outline-color: var(--color-leaf);
+}
+::selection {
+  background: var(--color-vellum);
+  color: var(--color-navy);
+}
+
+.btn {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color !important;
+  }
+}
